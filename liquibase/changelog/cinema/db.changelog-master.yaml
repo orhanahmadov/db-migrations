@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: v1__create_core_tables.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: v2__add_loyalty_points.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: v3__seed_reference_data.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: v4__repeatable_view.yaml
+      relativeToChangelogFile: true

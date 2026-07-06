@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 7-add-loyalty-tier-to-customers
+      author: orkhan
+      changes:
+        - addColumn:
+            tableName: customers
+            columns:
+              - column: { name: loyalty_tier, type: varchar(20), defaultValue: bronze, constraints: { nullable: false } }
+      rollback:
+        - dropColumn:
+            tableName: customers
+            columnName: loyalty_tier
+
+  - changeSet:
+      id: 8-create-loyalty-transactions-table
+      author: orkhan
+      changes:
+        - createTable:
+            tableName: loyalty_transactions
+            columns:
+              - column: { name: transaction_id, type: int, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: customer_id, type: int, constraints: { nullable: false, foreignKeyName: fk_loyalty_customer, referencedTableName: customers, referencedColumnNames: customer_id, deleteCascade: true } }
+              - column: { name: points_earned, type: int, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp with time zone, defaultValueComputed: NOW(), constraints: { nullable: false } }
+      rollback:
+        - dropTable:
+            tableName: loyalty_transactions

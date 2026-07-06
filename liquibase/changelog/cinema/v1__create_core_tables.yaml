@@ -1,0 +1,248 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-movies-table
+      author: orkhan
+      changes:
+        - createTable:
+            tableName: movies
+            columns:
+              - column:
+                  name: movie_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: title
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: duration_minutes
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rating
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 2-create-halls-table
+      author: orkhan
+      changes:
+        - createTable:
+            tableName: halls
+            columns:
+              - column:
+                  name: hall_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: seating_capacity
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 3-create-showtimes-table
+      author: orkhan
+      changes:
+        - createTable:
+            tableName: showtimes
+            columns:
+              - column:
+                  name: showtime_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: movie_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_showtimes_movie
+                    referencedTableName: movies
+                    referencedColumnNames: movie_id
+              - column:
+                  name: hall_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_showtimes_hall
+                    referencedTableName: halls
+                    referencedColumnNames: hall_id
+              - column:
+                  name: start_time
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ticket_price
+                  type: "numeric(10,2)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 4-create-seats-table
+      author: orkhan
+      changes:
+        - createTable:
+            tableName: seats
+            columns:
+              - column:
+                  name: seat_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: hall_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_seats_hall
+                    referencedTableName: halls
+                    referencedColumnNames: hall_id
+                    deleteCascade: true
+              - column:
+                  name: row_num
+                  type: varchar(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: seat_num
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: seats
+            columnNames: hall_id, row_num, seat_num
+            constraintName: uq_hall_row_seat
+
+  - changeSet:
+      id: 5-create-customers-table
+      author: orkhan
+      changes:
+        - createTable:
+            tableName: customers
+            columns:
+              - column:
+                  name: customer_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: full_name
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: phone
+                  type: varchar(30)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 6-create-bookings-table
+      author: orkhan
+      changes:
+        - createTable:
+            tableName: bookings
+            columns:
+              - column:
+                  name: booking_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: customer_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_bookings_customer
+                    referencedTableName: customers
+                    referencedColumnNames: customer_id
+              - column:
+                  name: showtime_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_bookings_showtime
+                    referencedTableName: showtimes
+                    referencedColumnNames: showtime_id
+              - column:
+                  name: seat_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_bookings_seat
+                    referencedTableName: seats
+                    referencedColumnNames: seat_id
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: confirmed
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: bookings
+            columnNames: showtime_id, seat_id
+            constraintName: uq_showtime_seat
